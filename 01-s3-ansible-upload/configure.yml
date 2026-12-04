@@ -1,0 +1,25 @@
+---
+- name: Configure Terraform-provisioned LocalStack resources
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - ansible_vars.yml
+
+  tasks:
+    - name: Create a local config file to upload
+      ansible.builtin.copy:
+        content: "Deployed via Terraform + Ansible on LocalStack!\n"
+        dest: "./app-config.txt"
+        mode: "0644"
+
+    - name: Upload config file to the Terraform S3 bucket
+      amazon.aws.s3_object:
+        bucket: "{{ target_bucket_name }}"
+        object: "config/app-config.txt"
+        src: "./app-config.txt"
+        mode: put
+        endpoint_url: "{{ localstack_endpoint }}"
+        access_key: "test"
+        secret_key: "test"
+        region: "us-east-1"
