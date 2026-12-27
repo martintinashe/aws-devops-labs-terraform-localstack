@@ -23,15 +23,6 @@ Across Zimbabwe, thousands of homeowners and SMEs already operate standalone Hik
 
 ---
 
-### Target Market: Unmonitored CCTV Owners ("Security on Demand")
-Across Zimbabwe, thousands of homeowners and SMEs already operate standalone Hikvision, Dahua, or Uniview CCTV systems without an active armed-response subscription due to high monthly retainers for example (\$45–\$80/month), rigid contracts, and proprietary alarm hardware lock-in.
-
-**SecOD** unlocks this unmonitored market by turning any existing passive NVR into an **on-demand armed-response endpoint**:
-- **Keep Existing Hardware:** A plug-and-play Raspberry Pi edge appliance polls the local NVR over RTSP—no camera replacement or radio transmitter installation required.
-- **Pay-As-You-Need Economics:** Property owners pay a low base monitoring fee (Tier 1) and only incur armed-response fees when an AI-verified incident is dispatched, while partner response companies (e.g., SECURICO) gain net-new callout revenue backed by visual proof.
-
----
-
 ### Proactive Interception vs. Traditional Reactive CCTV
 - **Traditional CCTV (Reactive & Complex):** Functions purely as post-incident forensic storage—homeowners and businesses typically discover a theft hours later by scrubbing through hours of NVR footage, while adding legacy armed-response triggers requires complex alarm wiring and fixed retainers.
 - **SecOD (Proactive Sub-5-Minute Response):** Converts existing passive cameras into an active real-time perimeter tripwire—detecting camera sabotage, verifying human/vehicle threats via Edge AI + Amazon Bedrock, notifying the owner, and mobilizing armed response **in under 5 minutes** while intruders are still on site.
