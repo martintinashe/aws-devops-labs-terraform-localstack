@@ -130,3 +130,17 @@ chmod +x run_secod.sh
 | **API Gateway `500` & Drift on `ACTION_API_URL`** | Missing `apigateway` invoke permissions and Terraform environment variable drift caused `KeyError` crashes on webhook clicks. | Codified `ACTION_API_URL` directly in `terraform/lambdas.tf`, verified `apigateway` invoke permissions, and returned mobile HTML receipt cards. |
 | **False-Dispatch Behavioral Incentive Flaw** | Penalizing late stand-downs more than uncancelled arrivals would encourage owners to stay silent during false alarms. | Implemented a 3-tier stand-down schedule (`0–5m: $0` | `5–15m: $15` | `15m+: $25` recall vs. `$35` uncancelled false arrival) so cancelling is always cheaper. |
 | **ZESA Load-Shedding False Multi-Cam Alerts** | Mini-UPS keeps the Raspberry Pi online while unbacked NVRs lose power during ZESA grid cuts. | Combined GPIO mains-sense (`ZESA_GRID_DOWN`) with pre-cut `YOLOv8n ONNX` person/vehicle gating to distinguish blackouts from sabotage. |
+
+---
+
+## 7. Architectural Decision Records (ADRs)
+
+| Architectural Decision | Alternative Rejected | Engineering & Commercial Reasoning |
+| :--- | :--- | :--- |
+| **Raspberry Pi Edge Appliance Polling Closed NVRs via RTSP** | NVR firmware modification or rip-and-replace cloud cameras | Commercial NVRs run locked firmware. An external Raspberry Pi bridge protects existing customer CCTV investments, requires zero inbound firewall ports, and runs local `YOLOv8n ONNX` + `SQLite` store-and-forward during ISP outages. |
+| **AWS Cape Town (`af-south-1`) Primary Region** | `us-east-1` / `eu-west-1` | Lowest network latency to Harare, Zimbabwe (~50 ms vs. ~200 ms), accelerating S3 evidence uploads and maintaining Southern African data residency. |
+| **30s Debounce + Local `YOLOv8n ONNX` Inference** | 24/7 cloud video streaming (Kinesis Video Streams) | Filters brief Wi-Fi/inverter switchover drops at the edge and avoids continuous upstream bandwidth consumption on residential links. |
+| **Amazon SQS FIFO Ingestion Buffer** | Synchronous API Gateway calls from the edge node | Guarantees ordered, exactly-once incident processing via deduplication IDs when the edge SQLite queue drains after an internet outage. |
+| **S3 Standard Dual-TTL (`24h` Default / `7d` Dispatched Tag)** | `S3 Standard-IA` or indefinite retention | Avoids `S3 Standard-IA`'s 30-day minimum storage billing penalty; automatically purges unconfirmed noise in 24h while preserving dispatched evidence for 7 days via `retention=7d` object tags. |
+| **Stateless `HMAC-SHA256` Signed Action Links** | Mobile app login / Cognito session flow | Eliminates authentication friction during a live break-in—owners and control-room operators execute verified state transitions (`DISPATCH`, `CONFIRM`, `STAND_DOWN`) in one tap. |
+| **SES HTML Cards (Phase 1) → WhatsApp Cloud API (Phase 2)** | `+263` SMS (`SNS`) or unofficial WhatsApp scripts | Avoids ~\$0.15/SMS carrier costs and account-ban risks while keeping the notification channel decoupled for official Meta WhatsApp Business API integration in Phase 2. |
