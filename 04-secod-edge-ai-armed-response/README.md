@@ -70,7 +70,7 @@ Across Harare and major urban centers, thousands of homes and SMEs rely on stand
 - **SQLite Store-and-Forward Queue (`nvr_watchdog.py`):** Persists incident payloads and evidence paths locally during ISP outages and drains automatically once connectivity returns.
 - **Edge Dead-Man's Switch (`deadman_switch.py`):** Publishes 60-second heartbeats to DynamoDB (`180s` TTL) so complete NVR power/router sabotage is detected independently from the cloud.
 
-- **ZESA Grid-Outage Differentiation (Mini-UPS + GPIO + AI Gate):** Because the Raspberry Pi Edge Node runs on a dedicated Mini-UPS while unbacked NVRs lose power during ZESA load-shedding, simultaneous multi-channel drops are cross-checked against (1) a GPIO/USB mains-sense pin (`ZESA_GRID_DOWN`), (2) pre-cut `YOLOv8n ONNX` human/vehicle presence, and (3) multi-site suburb correlation in DynamoDB—preventing false armed dispatches during routine power cuts while still escalating if a person was detected tampering before power loss.
+- **Collaborative Suburb Blackout Correlation (Mini-UPS + 4G SIM + DynamoDB):** During a ZESA blackout, the Raspberry Pi Edge Node remains online via its Mini-UPS and 4G SIM backup, continuously sending heartbeats tagged with `power_status="ZESA_GRID_DOWN"` and `suburb`. AWS correlates heartbeats across neighboring SecOD nodes in the same suburb (`120s` window): if ≥2 peer nodes confirm a grid outage, NVR offline events are downgraded to a **ZESA Blackout Advisory** (preventing false armed dispatches); if only a single property loses power while neighbors remain on mains—or `YOLOv8n ONNX` detected a person pre-cut—it escalates as **Isolated Power Sabotage**.
 
 
 ### Cloud Zero-Trust & Governance (`terraform/`)
