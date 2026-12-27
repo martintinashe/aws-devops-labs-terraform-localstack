@@ -10,14 +10,14 @@ Conventional CCTV setups suffer from three operational failures during real brea
 - **High False-Alarm Fatigue:** Frequent ZESA power dips and Wi-Fi drops generate false offline alerts, wasting armed-response fuel or causing homeowners to ignore notifications.
 - **Unverified Dispatch Latency:** Control rooms receive unverified alarms without visual context, delaying response prioritization or triggering unnecessary callout fees.
 
-**SecOD** solves this by pairing an on-premises edge watchdog (running local object inference and store-and-forward buffering) with an event-driven, zero-trust AWS serverless pipeline that delivers AI-triaged visual evidence and cryptographically signed one-click dispatch controls.
+**SecOD** solves this by deploying a dedicated **Raspberry Pi 4/5 Edge Appliance** on the local CCTV VLAN that polls closed-firmware NVRs (Hikvision/Dahua/Uniview) via RTSP and bridges securely to (running local object inference and store-and-forward buffering) with an event-driven, zero-trust AWS serverless pipeline that delivers AI-triaged visual evidence and cryptographically signed one-click dispatch controls.
 
 ---
 
 ## 2. End-to-End Architecture
 
 ```text
-[ON-PREMISES EDGE: Harare NVR]                     [AWS CLOUD: af-south-1 Cape Town]
+[CLOSED NVR] ──RTSP──► [RASPBERRY PI EDGE NODE]                     [AWS CLOUD: af-south-1 Cape Town]
 ──────────────────────────────                     ─────────────────────────────────
 1. IP/RTSP Cameras (15s poll, 4s timeout)
    └─► Rolling cache of last-good frames
