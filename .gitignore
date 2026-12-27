@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*.onnx
+*.db
+*.db-journal
+*.jpg
+*.mp4
+*.zip
+cache/
+staging/
+uploaded/
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.lock.hcl
+terraform.tfvars
+.env
