@@ -23,6 +23,15 @@ Across Zimbabwe, thousands of homeowners and SMEs already operate standalone Hik
 
 ---
 
+### Target Market: Unmonitored CCTV Owners ("Security on Demand")
+Across Zimbabwe, thousands of homeowners and SMEs already operate standalone Hikvision, Dahua, or Uniview CCTV systems without an active armed-response subscription due to high monthly retainers for example (\$45–\$80/month), rigid contracts, and proprietary alarm hardware lock-in.
+
+**SecOD** unlocks this unmonitored market by turning any existing passive NVR into an **on-demand armed-response endpoint**:
+- **Keep Existing Hardware:** A plug-and-play Raspberry Pi edge appliance polls the local NVR over RTSP—no camera replacement or radio transmitter installation required.
+- **Pay-As-You-Need Economics:** Property owners pay a low base monitoring fee (Tier 1) and only incur armed-response fees when an AI-verified incident is dispatched, while partner response companies (e.g., SECURICO) gain net-new callout revenue backed by visual proof.
+
+---
+
 ## 2. End-to-End Architecture
 
 ```text
