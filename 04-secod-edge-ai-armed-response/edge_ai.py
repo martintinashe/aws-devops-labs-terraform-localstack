@@ -75,3 +75,15 @@ if __name__ == "__main__":
     imgs = [os.path.join(sdir, f) for f in os.listdir(sdir) if f.endswith(".jpg")]
     mp4s = [os.path.join(sdir, f) for f in os.listdir(sdir) if f.endswith(".mp4")]
     print("Edge AI Evaluation:", det.evaluate_incident(imgs, mp4s))
+
+
+def check_zesa_mains():
+    if os.environ.get("SECOD_ZESA_OUTAGE") == "1":
+        return "ZESA_GRID_DOWN"
+    try:
+        import RPi.GPIO as GPIO
+        GPIO.setmode(GPIO.BCM)
+        GPIO.setup(17, GPIO.IN, pull_up_down=GPIO.PUD_DOWN)
+        return "MAINS_OK" if GPIO.input(17) == GPIO.HIGH else "ZESA_GRID_DOWN"
+    except Exception:
+        return "MAINS_OK"

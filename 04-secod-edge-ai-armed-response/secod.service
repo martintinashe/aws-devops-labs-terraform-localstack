@@ -1,0 +1,15 @@
+[Unit]
+Description=SecOD Edge-AI NVR Watchdog Appliance
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/opt/secod
+ExecStart=/opt/secod/run_secod.sh
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
