@@ -15,3 +15,11 @@ uploaded/
 .terraform.lock.hcl
 terraform.tfvars
 .env
+
+# SecOD Edge-AI Lab
+*.onnx
+*.db
+*.mp4
+cache/
+staging/
+uploaded/
