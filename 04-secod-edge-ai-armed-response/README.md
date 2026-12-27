@@ -1,26 +1,111 @@
-# SecOD — AI-Verified Security on Demand
+# Lab 04: SecOD — AI-Verified Security on Demand
 
-Hybrid Edge-to-Cloud CCTV Tamper Detection, Multimodal AI Threat Triage, and Closed-Loop Armed Response Dispatch built for **AWS `af-south-1` (Cape Town)** and Harare residential/commercial deployments.
+A hybrid Edge-AI and AWS Serverless armed-response verification platform engineered for residential and commercial sites in **Harare, Zimbabwe** (`af-south-1` Cape Town).
 
-## Architecture Overview
-1. **On-Premises Edge Node (`nvr_watchdog.py` + `edge_ai.py`):**
-   - Polls IP/RTSP cameras (`15s` interval, `4s` socket timeout) and caches pre-cut frames.
-   - Applies a **30-second (2-poll) debounce** to eliminate false alarms from brief power or Wi-Fi dips.
-   - Runs local **YOLOv8n ONNX** inference to detect people/vehicles prior to camera loss and captures a 6-second neighbor camera corroboration clip.
-   - Buffers incidents locally in **SQLite (`buffer.db`)** for resilient store-and-forward delivery during internet outages.
-2. **Zero-Trust Cloud Vault & Event Pipeline (`terraform/`):**
-   - **Amazon S3 (`af-south-1`):** Stores pre-cut snapshots and corroboration clips with `24h` default auto-purge and tag-based **`7-day` (`retention=7d`)** preservation when dispatched.
-   - **Amazon SQS FIFO:** Guarantees ordered, exactly-once incident processing via content-based deduplication.
-   - **Amazon DynamoDB:** Tracks active tenant subscriptions (`secod-nvr-tenant-subscriptions`), incident lifecycles (`secod-nvr-incidents-log`), dead-man heartbeats (`180s` TTL), and 3-tier stand-down billing.
-3. **Multimodal AI Triage & Closed-Loop Dispatch (`lambda/`):**
-   - **Amazon Bedrock (`Nova Lite`):** Evaluates pre-cut camera frames and generates plain-English threat assessments.
-   - **Amazon SES & API Gateway (HMAC-SHA256):** Delivers branded mobile-responsive HTML alert cards with cryptographic one-click actions (`Dismiss Alert`, `Dispatch SECURICO Now`, `Confirm Dispatch`, `Cancel Dispatch`) and direct tap-to-call dialer links.
+---
 
-## Quick Start
+## 1. Problem Statement & Threat Model
+Conventional CCTV setups suffer from three operational failures during real break-ins and grid instability:
+- **Camera Tampering & Cable Cuts:** Intruders cut power or network cables to perimeter cameras before breaching entry points, leaving traditional motion-only cloud systems blind.
+- **High False-Alarm Fatigue:** Frequent ZESA power dips and Wi-Fi drops generate false offline alerts, wasting armed-response fuel or causing homeowners to ignore notifications.
+- **Unverified Dispatch Latency:** Control rooms receive unverified alarms without visual context, delaying response prioritization or triggering unnecessary callout fees.
+
+**SecOD** solves this by pairing an on-premises edge watchdog (running local object inference and store-and-forward buffering) with an event-driven, zero-trust AWS serverless pipeline that delivers AI-triaged visual evidence and cryptographically signed one-click dispatch controls.
+
+---
+
+## 2. End-to-End Architecture
+
+```text
+[ON-PREMISES EDGE: Harare NVR]                     [AWS CLOUD: af-south-1 Cape Town]
+──────────────────────────────                     ─────────────────────────────────
+1. IP/RTSP Cameras (15s poll, 4s timeout)
+   └─► Rolling cache of last-good frames
+                │
+2. Camera Cut Detected (2 missed polls = 30s)
+   ├─► YOLOv8n ONNX scans pre-cut frame ───┐
+   ├─► Neighbor cam records 6s .mp4 clip ──┼─► 3. Amazon S3 Evidence Vault
+   └─► SQLite buffer.db (offline-resilient)│      ├─► Default Lifecycle: 24h auto-purge
+                │                          │      └─► Dispatched Tag (retention=7d): 7d
+                └──────────────────────────┼─► 4. Amazon SQS FIFO Queue
+                                           │      └─► Content-based deduplication
+                                           │               │
+                                           │               ▼
+                                           │   5. AWS Lambda: alert_dispatcher
+                                           │      ├─► DynamoDB: Verify ACTIVE Tier 1/2/3
+                                           │      ├─► Amazon Bedrock (Nova Lite): VLM Triage
+                                           │      ├─► EventBridge Scheduler: 60s escalation
+                                           │      └─► Amazon SES (Stage 1): Customer Card
+                                           │          [Dismiss Alert] | [Dispatch SECURICO]
+                                           │                                   │
+                                           │   6. HTTP API Gateway (HMAC-SHA256)
+                                           │      └─► AWS Lambda: action_handler
+                                           │          ├─► Tag S3 objects: retention=7d
+                                           │          ├─► DynamoDB: State -> DISPATCHED
+                                           │          └─► Amazon SES (Stage 2): Control Room
+                                           │              [Confirm Dispatch] | [Call Customer]
+                                           │                      │
+                                           │   7. Control-Room Confirmation (Stage 3)
+                                           │      ├─► DynamoDB: State -> CONFIRMED_EN_ROUTE
+                                           │      └─► Amazon SES: Customer En-Route Card
+                                           │          [Cancel Dispatch] | [Call Control Room]
+                                           │                 │
+                                           │   8. Stand-Down & Incentive Billing Engine
+                                           │      └─► 0-5m: \$0 | 5-15m: \$15 | 15m+: \$25
+```
+
+---
+
+## 3. Core Engineering & Security Controls
+
+### Edge Resilience & False-Alarm Filtering
+- **4-Second Socket Timeout & 30-Second Debounce (`stage1_capture.py`, `stage2_debounce.py`):** Prevents half-open TCP hangs and filters out momentary Wi-Fi or inverter switchover blips before raising an alert.
+- **On-Premises YOLOv8n ONNX Inference (`edge_ai.py`):** Evaluates the cached pre-cut frame locally for `person` or `vehicle` presence without streaming continuous video to the cloud.
+- **SQLite Store-and-Forward Queue (`nvr_watchdog.py`):** Persists incident payloads and evidence paths locally during ISP outages and drains automatically once connectivity returns.
+- **Edge Dead-Man's Switch (`deadman_switch.py`):** Publishes 60-second heartbeats to DynamoDB (`180s` TTL) so complete NVR power/router sabotage is detected independently from the cloud.
+
+### Cloud Zero-Trust & Governance (`terraform/`)
+- **Ephemeral S3 Evidence Vault (`main.tf`):** All objects use SSE-S3 encryption, strict public-access blocks, and short-lived (`15m`) regional `s3.af-south-1` presigned URLs. Unconfirmed alerts purge automatically after **24 hours**, while dispatched incidents are tagged `retention=7d` for **7-day** police/insurance preservation.
+- **HMAC-SHA256 Signed Webhooks (`action_handler.py`):** Every email button (`DISMISS`, `DISPATCH`, `CONFIRM_DISPATCH`, `CANCEL_DISPATCH`) carries an `HMAC-SHA256` signature verified with constant-time `hmac.compare_digest` to prevent URL tampering or replay attacks.
+- **Incentive-Compatible Stand-Down Billing:** Encourages homeowners to recall false alarms early (`0–5 min: $0 grace` | `5–15 min: $15 en-route` | `15+ min: $25 late recall` vs. `$35` uncancelled false arrival), tracked atomically in DynamoDB.
+
+---
+
+## 4. Repository Layout
+
+| Path | Responsibility |
+| :--- | :--- |
+| `nvr_watchdog.py` | Main edge daemon orchestrating camera polling, debounce, AI triage, and S3/SQS sync |
+| `stage1_capture.py` | HTTP/RTSP frame grabber with 4s timeout and rolling last-good snapshot cache |
+| `stage2_debounce.py` | Multi-poll failure tracker, severity classifier (`CAM CUT` vs `MULTI CAM`), and deduplicator |
+| `edge_ai.py` | Local YOLOv8n ONNX object detector (`person`, `car`, `truck`, `motorcycle`) |
+| `motion_check.py` | Neighbor camera pixel-diff corroboration and 6-second MP4 clip recorder |
+| `run_secod.sh` | Single-command launcher resolving SQS FIFO queue URL and environment variables |
+| `lambda/alert_dispatcher.py` | SQS consumer invoking Amazon Bedrock Nova Lite VLM and sending Stage 1 SES HTML cards |
+| `lambda/action_handler.py` | API Gateway webhook handler managing dispatch state machine, S3 7d tagging, and billing |
+| `lambda/deadman_switch.py` | Scheduled heartbeat monitor detecting total NVR offline events |
+| `terraform/main.tf` | S3 bucket + dual lifecycle rules, SQS FIFO + DLQ, DynamoDB tables, and IAM roles |
+| `terraform/lambdas.tf` | Lambda functions, HTTP API Gateway v2 routes, and EventBridge Scheduler permissions |
+
+---
+
+## 5. Deployment & Live Verification
+
+### 1. Provision Cloud Infrastructure (`af-south-1`)
 ```bash
-# 1. Deploy AWS infrastructure
-cd terraform && terraform init && terraform apply
+cd 04-secod-edge-ai-armed-response/terraform
+terraform init
+terraform apply   -var="sender_email=<VERIFIED_SES_SENDER>"   -var="securico_dispatch_email=<CONTROL_ROOM_EMAIL>"
+```
 
-# 2. Start the edge watchdog
+### 2. Run the Edge Watchdog
+```bash
+cd 04-secod-edge-ai-armed-response
+chmod +x run_secod.sh
 ./run_secod.sh
 ```
+
+### 3. Live Verification Checklist
+1. **Heartbeat Sync:** Confirm `[ONLINE]` camera logs and `Heartbeat synced to DynamoDB TTL (180s)`.
+2. **Tamper Simulation:** Stop the primary camera stream while stepping into frame; verify 30s debounce, local `YOLOv8n ONNX` detection, and S3/SQS upload.
+3. **Closed-Loop Dispatch:** Review the Stage 1 customer HTML alert card, trigger **Dispatch SECURICO Now**, confirm S3 object tag `retention=7d`, and verify Stage 2/Stage 3 control-room and stand-down receipts.
