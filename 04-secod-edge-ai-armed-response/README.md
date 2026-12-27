@@ -117,3 +117,16 @@ chmod +x run_secod.sh
 1. **Heartbeat Sync:** Confirm `[ONLINE]` camera logs and `Heartbeat synced to DynamoDB TTL (180s)`.
 2. **Tamper Simulation:** Stop the primary camera stream while stepping into frame; verify 30s debounce, local `YOLOv8n ONNX` detection, and S3/SQS upload.
 3. **Closed-Loop Dispatch:** Review the Stage 1 customer HTML alert card, trigger **Dispatch SECURICO Now**, confirm S3 object tag `retention=7d`, and verify Stage 2/Stage 3 control-room and stand-down receipts.
+
+---
+
+## 6. Troubleshooting & Engineering Lessons Learned
+
+| Issue Encountered | Root Cause | Resolution & Architectural Lesson |
+| :--- | :--- | :--- |
+| **Watchdog Freeze on Mid-Stream Camera Cut** | `urllib.request.urlretrieve()` lacked a socket timeout, hanging indefinitely on half-open TCP connections when a camera dropped mid-frame. | Replaced with `urlopen(..., timeout=4)` in `stage1_capture.py` so cut feeds fail fast and enter the 30s debounce pipeline deterministically. |
+| **S3 Presigned URL Signature Errors (`af-south-1`)** | Default global S3 client endpoints caused cross-region redirect mismatches on newly created `af-south-1` buckets. | Configured `boto3.client("s3")` with explicit regional `endpoint_url` (`s3.af-south-1`) and `signature_version="s3v4"`. |
+| **S3 IA 30-Day Minimum Billing Trap** | Moving ephemeral 24-hour clips to `S3 Standard-IA` triggers a mandatory 30-day minimum storage duration charge. | Retained `S3 Standard` and implemented tag-filtered S3 Lifecycle rules: **24h** auto-purge by default, upgraded to **7 days** via `retention=7d` object tags upon dispatch. |
+| **API Gateway `500` & Drift on `ACTION_API_URL`** | Missing `apigateway` invoke permissions and Terraform environment variable drift caused `KeyError` crashes on webhook clicks. | Codified `ACTION_API_URL` directly in `terraform/lambdas.tf`, verified `apigateway` invoke permissions, and returned mobile HTML receipt cards. |
+| **False-Dispatch Behavioral Incentive Flaw** | Penalizing late stand-downs more than uncancelled arrivals would encourage owners to stay silent during false alarms. | Implemented a 3-tier stand-down schedule (`0–5m: $0` | `5–15m: $15` | `15m+: $25` recall vs. `$35` uncancelled false arrival) so cancelling is always cheaper. |
+| **ZESA Load-Shedding False Multi-Cam Alerts** | Mini-UPS keeps the Raspberry Pi online while unbacked NVRs lose power during ZESA grid cuts. | Combined GPIO mains-sense (`ZESA_GRID_DOWN`) with pre-cut `YOLOv8n ONNX` person/vehicle gating to distinguish blackouts from sabotage. |
