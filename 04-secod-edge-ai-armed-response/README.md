@@ -66,6 +66,7 @@ Across Harare and major urban centers, thousands of homes and SMEs rely on stand
 ### Edge Resilience & False-Alarm Filtering
 - **4-Second Socket Timeout & 30-Second Debounce (`stage1_capture.py`, `stage2_debounce.py`):** Prevents half-open TCP hangs and filters out momentary Wi-Fi or inverter switchover blips before raising an alert.
 - **On-Premises YOLOv8n ONNX Inference (`edge_ai.py`):** Evaluates the cached pre-cut frame locally for `person` or `vehicle` presence without streaming continuous video to the cloud.
+- **Dual-WAN 4G/LTE SIM Failover (Econet / NetOne Backup):** Equipped with a USB 4G LTE modem configured with a higher Linux routing metric (`wwan0`/`usb0`) alongside primary Wi-Fi/Ethernet (`eth0`/`wlan0`). If fiber/Wi-Fi is cut or loses ZESA power, the Mini-UPS-backed Raspberry Pi automatically fails over to mobile data to transmit critical pre-cut snapshots and SQS alerts without interruption.
 - **SQLite Store-and-Forward Queue (`nvr_watchdog.py`):** Persists incident payloads and evidence paths locally during ISP outages and drains automatically once connectivity returns.
 - **Edge Dead-Man's Switch (`deadman_switch.py`):** Publishes 60-second heartbeats to DynamoDB (`180s` TTL) so complete NVR power/router sabotage is detected independently from the cloud.
 
@@ -140,6 +141,8 @@ chmod +x run_secod.sh
 | **Raspberry Pi Edge Appliance Polling Closed NVRs via RTSP** | NVR firmware modification or rip-and-replace cloud cameras | Commercial NVRs run locked firmware. An external Raspberry Pi bridge protects existing customer CCTV investments, requires zero inbound firewall ports, and runs local `YOLOv8n ONNX` + `SQLite` store-and-forward during ISP outages. |
 | **AWS Cape Town (`af-south-1`) Primary Region** | `us-east-1` / `eu-west-1` | Lowest network latency to Harare, Zimbabwe (~50 ms vs. ~200 ms), accelerating S3 evidence uploads and maintaining Southern African data residency. |
 | **30s Debounce + Local `YOLOv8n ONNX` Inference** | 24/7 cloud video streaming (Kinesis Video Streams) | Filters brief Wi-Fi/inverter switchover drops at the edge and avoids continuous upstream bandwidth consumption on residential links. |
+| **Dual-WAN Wi-Fi + 4G/LTE SIM Failover (`eth0` + `wwan0`)** | Single Wi-Fi/fiber uplink or pure offline queuing | Intruders or ZESA outages frequently take down residential routers; automatic Linux route-metric failover to a local Econet/NetOne 4G SIM ensures critical alerts reach AWS even when home internet is dead. |
+
 | **Amazon SQS FIFO Ingestion Buffer** | Synchronous API Gateway calls from the edge node | Guarantees ordered, exactly-once incident processing via deduplication IDs when the edge SQLite queue drains after an internet outage. |
 | **S3 Standard Dual-TTL (`24h` Default / `7d` Dispatched Tag)** | `S3 Standard-IA` or indefinite retention | Avoids `S3 Standard-IA`'s 30-day minimum storage billing penalty; automatically purges unconfirmed noise in 24h while preserving dispatched evidence for 7 days via `retention=7d` object tags. |
 | **Stateless `HMAC-SHA256` Signed Action Links** | Mobile app login / Cognito session flow | Eliminates authentication friction during a live break-in—owners and control-room operators execute verified state transitions (`DISPATCH`, `CONFIRM`, `STAND_DOWN`) in one tap. |
