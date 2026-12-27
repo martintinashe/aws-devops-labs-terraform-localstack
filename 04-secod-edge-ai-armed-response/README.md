@@ -10,7 +10,7 @@ A hybrid Edge-AI and AWS Serverless armed-response verification platform enginee
 Across Harare and major urban centers, thousands of homes and SMEs rely on standalone CCTV systems (Hikvision, Dahua, Uniview) without an active armed-response subscription. Traditional security setups fail these property owners in three ways:
 - **Reactive Post-Incident Discovery:** Standalone CCTV acts purely as forensic storage—owners typically discover a theft hours later by scrubbing through raw NVR playback after losses have already occurred.
 - **Camera Tampering & Grid Instability:** Intruders cut perimeter camera cables or power before breaching entry points, while frequent ZESA load-shedding and Wi-Fi dips generate false offline alerts that cause alert fatigue.
-- **High Retainers & Hardware Lock-In:** Enrolling with a traditional security provider requires rigid monthly retainers (\$45–\$80/month), long-term contracts, and complex proprietary alarm panels—leaving existing NVR investments unmonitored.
+- **High Retainers & Hardware Lock-In:** Enrolling with a traditional security provider requires rigid monthly retainers for example (\$45–\$80/month), long-term contracts, and complex proprietary alarm panels—leaving existing NVR investments unmonitored.
 
 ### The SecOD Solution: Proactive Sub-5-Minute Interception
 **SecOD** converts any existing closed-loop NVR into a **proactive, AI-verified armed-response endpoint** with zero camera replacement:
