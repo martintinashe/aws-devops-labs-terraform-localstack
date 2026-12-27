@@ -84,7 +84,6 @@ Across Zimbabwe, thousands of homeowners and SMEs already operate standalone Hik
 
 - **ZESA Grid-Outage Differentiation (Mini-UPS + GPIO + AI Gate):** Because the Raspberry Pi Edge Node runs on a dedicated Mini-UPS while unbacked NVRs lose power during ZESA load-shedding, simultaneous multi-channel drops are cross-checked against (1) a GPIO/USB mains-sense pin (`ZESA_GRID_DOWN`), (2) pre-cut `YOLOv8n ONNX` human/vehicle presence, and (3) multi-site suburb correlation in DynamoDB—preventing false armed dispatches during routine power cuts while still escalating if a person was detected tampering before power loss.
 
-- **ZESA Grid-Outage Differentiation (Mini-UPS + GPIO + AI Gate):** Because the Raspberry Pi Edge Node runs on a dedicated Mini-UPS while unbacked NVRs lose power during ZESA load-shedding, simultaneous multi-channel drops are cross-checked against (1) a GPIO/USB mains-sense pin (`ZESA_GRID_DOWN`), (2) pre-cut `YOLOv8n ONNX` human/vehicle presence, and (3) multi-site suburb correlation in DynamoDB—preventing false armed dispatches during routine power cuts while still escalating if a person was detected tampering before power loss.
 
 ### Cloud Zero-Trust & Governance (`terraform/`)
 - **Ephemeral S3 Evidence Vault (`main.tf`):** All objects use SSE-S3 encryption, strict public-access blocks, and short-lived (`15m`) regional `s3.af-south-1` presigned URLs. Unconfirmed alerts purge automatically after **24 hours**, while dispatched incidents are tagged `retention=7d` for **7-day** police/insurance preservation.
