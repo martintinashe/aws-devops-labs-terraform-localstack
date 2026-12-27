@@ -4,28 +4,18 @@ A hybrid Edge-AI and AWS Serverless armed-response verification platform enginee
 
 ---
 
-## 1. Problem Statement & Threat Model
-Conventional CCTV setups suffer from three operational failures during real break-ins and grid instability:
-- **Camera Tampering & Cable Cuts:** Intruders cut power or network cables to perimeter cameras before breaching entry points, leaving traditional motion-only cloud systems blind.
-- **High False-Alarm Fatigue:** Frequent ZESA power dips and Wi-Fi drops generate false offline alerts, wasting armed-response fuel or causing homeowners to ignore notifications.
-- **Unverified Dispatch Latency:** Control rooms receive unverified alarms without visual context, delaying response prioritization or triggering unnecessary callout fees.
+## 1. Problem Statement & Solution Overview
 
-**SecOD** solves this by deploying a dedicated **Raspberry Pi 4/5 Edge Appliance** on the local CCTV VLAN that polls closed-firmware NVRs (Hikvision/Dahua/Uniview) via RTSP and bridges securely to (running local object inference and store-and-forward buffering) with an event-driven, zero-trust AWS serverless pipeline that delivers AI-triaged visual evidence and cryptographically signed one-click dispatch controls.
+### The Security Gap in Zimbabwe
+Across Harare and major urban centers, thousands of homes and SMEs rely on standalone CCTV systems (Hikvision, Dahua, Uniview) without an active armed-response subscription. Traditional security setups fail these property owners in three ways:
+- **Reactive Post-Incident Discovery:** Standalone CCTV acts purely as forensic storage—owners typically discover a theft hours later by scrubbing through raw NVR playback after losses have already occurred.
+- **Camera Tampering & Grid Instability:** Intruders cut perimeter camera cables or power before breaching entry points, while frequent ZESA load-shedding and Wi-Fi dips generate false offline alerts that cause alert fatigue.
+- **High Retainers & Hardware Lock-In:** Enrolling with a traditional security provider requires rigid monthly retainers (\$45–\$80/month), long-term contracts, and complex proprietary alarm panels—leaving existing NVR investments unmonitored.
 
----
-
-### Target Market: Unmonitored CCTV Owners ("Security on Demand")
-Across Zimbabwe, thousands of homeowners and SMEs already operate standalone Hikvision, Dahua, or Uniview CCTV systems without an active armed-response subscription due to high monthly retainers (\$45–\$80/month), rigid contracts, and proprietary alarm hardware lock-in.
-
-**SecOD** unlocks this unmonitored market by turning any existing passive NVR into an **on-demand armed-response endpoint**:
-- **Keep Existing Hardware:** A plug-and-play Raspberry Pi edge appliance polls the local NVR over RTSP—no camera replacement or radio transmitter installation required.
-- **Pay-As-You-Need Economics:** Property owners pay a low base monitoring fee (Tier 1) and only incur armed-response fees when an AI-verified incident is dispatched, while partner response companies (e.g., SECURICO) gain net-new callout revenue backed by visual proof.
-
----
-
-### Proactive Interception vs. Traditional Reactive CCTV
-- **Traditional CCTV (Reactive & Complex):** Functions purely as post-incident forensic storage—homeowners and businesses typically discover a theft hours later by scrubbing through hours of NVR footage, while adding legacy armed-response triggers requires complex alarm wiring and fixed retainers.
-- **SecOD (Proactive Sub-5-Minute Response):** Converts existing passive cameras into an active real-time perimeter tripwire—detecting camera sabotage, verifying human/vehicle threats via Edge AI + Amazon Bedrock, notifying the owner, and mobilizing armed response **in under 5 minutes** while intruders are still on site.
+### The SecOD Solution: Proactive Sub-5-Minute Interception
+**SecOD** converts any existing closed-loop NVR into a **proactive, AI-verified armed-response endpoint** with zero camera replacement:
+- **Sub-5-Minute Active Interception:** A plug-and-play **Raspberry Pi 4/5 Edge Appliance** polls the local NVR over RTSP, filters ZESA grid outages from real cable cuts using local **YOLOv8n ONNX** inference, triages threats via **Amazon Bedrock**, and mobilizes armed response **in under 5 minutes** while intruders are still on site.
+- **Pay-As-You-Need Economics:** Unmonitored CCTV owners pay a low base monitoring tier and incur armed-response fees only when an AI-verified dispatch is triggered, while partner response companies (e.g., SECURICO) gain net-new callout revenue backed by visual proof.
 
 ---
 
