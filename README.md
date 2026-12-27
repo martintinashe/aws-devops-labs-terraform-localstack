@@ -13,3 +13,5 @@ Hands-on DevOps labs built with **Terraform**, **Ansible**, and **AWS CLI (`awsl
 - **Lab 04: SecOD — AI-Verified Security on Demand** — Hybrid Edge-AI (`YOLOv8n ONNX`) + AWS Serverless (`S3`, `SQS FIFO`, `DynamoDB`, `Bedrock Nova Lite`, `SES`, `API Gateway`) closed-loop armed response platform in `af-south-1`.
 
 - **Lab 04: SecOD — AI-Verified Security on Demand** — Hybrid Edge-AI (`YOLOv8n ONNX`) + AWS Serverless (`S3`, `SQS FIFO`, `DynamoDB`, `Bedrock Nova Lite`, `SES`, `API Gateway`) closed-loop armed response platform in `af-south-1`.
+
+- **Lab 04: SecOD — AI-Verified Security on Demand** — Hybrid Edge-AI (`YOLOv8n ONNX`) + AWS Serverless (`S3`, `SQS FIFO`, `DynamoDB`, `Bedrock Nova Lite`, `SES`, `API Gateway`) closed-loop armed response platform in `af-south-1`.
