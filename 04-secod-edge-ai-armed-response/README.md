@@ -32,6 +32,12 @@ Across Zimbabwe, thousands of homeowners and SMEs already operate standalone Hik
 
 ---
 
+### Proactive Interception vs. Traditional Reactive CCTV
+- **Traditional CCTV (Reactive & Complex):** Functions purely as post-incident forensic storage—homeowners and businesses typically discover a theft hours later by scrubbing through hours of NVR footage, while adding legacy armed-response triggers requires complex alarm wiring and fixed retainers.
+- **SecOD (Proactive Sub-5-Minute Response):** Converts existing passive cameras into an active real-time perimeter tripwire—detecting camera sabotage, verifying human/vehicle threats via Edge AI + Amazon Bedrock, notifying the owner, and mobilizing armed response **in under 5 minutes** while intruders are still on site.
+
+---
+
 ## 2. End-to-End Architecture
 
 ```text
