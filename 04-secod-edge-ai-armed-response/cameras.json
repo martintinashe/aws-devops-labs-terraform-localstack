@@ -6,7 +6,7 @@
       "neighbor": "cam_02_driveway"
     },
     "cam_02_driveway": {
-      "rtsp": "http://127.0.0.1:8080/shot.jpg",
+      "rtsp": "http://127.0.0.1:8081/shot.jpg",
       "neighbor": "cam_01_gate"
     }
   }
