@@ -91,6 +91,8 @@ Across Harare and major urban centers, thousands of homes and SMEs rely on stand
 | `stage2_debounce.py` | Multi-poll failure tracker, severity classifier (`CAM CUT` vs `MULTI CAM`), and deduplicator |
 | `edge_ai.py` | Local `YOLOv8n ONNX` object detector (`person`, `car`, `truck`, `motorcycle`) and GPIO/env ZESA mains-sense check (`check_zesa_mains`) |
 | `motion_check.py` | Neighbor camera pixel-diff corroboration and 6-second MP4 clip recorder |
+| `setup_wizard.py` | First-boot local HTTP setup wizard (port `8085`) generating terminal ASCII and inline SVG QR codes so installers can scan and pair a fresh Raspberry Pi with `/onboard` automatically |
+
 | `run_secod.sh` | Edge launcher resolving SQS FIFO queue URL and environment variables |
 | `install_pi.sh` | Plug-and-play Raspberry Pi installer provisioning `/opt/secod`, OpenCV/boto3 dependencies, and `systemd` service |
 | `secod.service` | `systemd` unit file ensuring automatic startup and restart resilience on Raspberry Pi OS |
@@ -118,7 +120,7 @@ terraform apply   -var="sender_email=<VERIFIED_SES_SENDER>"   -var="securico_dis
 1. **Portal Registration (`GET/POST /onboard`):** Open **`onboarding_portal_url`** in a browser, enter the client's `site_id`, street address, email, `+263` mobile number, subscription tier (`Tier 1–3`), Raspberry Pi `appliance_id`, closed NVR local IP/RTSP credentials, and Technician Onboarding PIN.
 2. **DynamoDB Tenant & Hardware Pairing:** Verify the new active item in `secod-nvr-tenant-subscriptions` containing both billing metadata and paired NVR channel targets (`appliance_id`, `nvr_ip`, `channels`).
 3. **Automated SES Client Verification:** Confirm the client's email receives the AWS SES verification link triggered automatically by `ses:VerifyEmailIdentity` upon form submission.
-4. **24-Hour Signed Raspberry Pi Bootstrap:** Copy the generated `HMAC-SHA256` signed bootstrap command from the portal confirmation screen and execute it on the Raspberry Pi Edge Appliance to write `/opt/secod/.env` (with `SECOD_TENANT_ROLE_ARN` and RTSP sub-streams) and enable `secod.service`:
+4. **First-Boot QR Code Setup Wizard (`setup_wizard.py`) or 24h Signed Bootstrap:** On a fresh Raspberry Pi appliance without `/opt/secod/.env`, `run_secod.sh` automatically launches `setup_wizard.py` on port `8085`, printing an ASCII QR code in the boot console and rendering an inline SVG QR code in the web UI so the installer can scan it on mobile, register the site, write `/opt/secod/.env`, and transition immediately into `nvr_watchdog.py` (or run the 24h signed `curl | sudo bash` bootstrap directly): Copy the generated `HMAC-SHA256` signed bootstrap command from the portal confirmation screen and execute it on the Raspberry Pi Edge Appliance to write `/opt/secod/.env` (with `SECOD_TENANT_ROLE_ARN` and RTSP sub-streams) and enable `secod.service`:
    ```bash
    curl -sSL "https://<api-id>.execute-api.af-south-1.amazonaws.com/onboard?bootstrap_site=<SITE_ID>&exp=<EXP>&token=<TOKEN>" | sudo bash
    cd 04-secod-edge-ai-armed-response && chmod +x install_pi.sh && sudo ./install_pi.sh
