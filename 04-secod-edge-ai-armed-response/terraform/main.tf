@@ -1,3 +1,7 @@
+locals {
+  prefix = terraform.workspace == "default" ? "secod-nvr" : "secod-${terraform.workspace}"
+}
+
 terraform {
   required_version = ">= 1.5.0"
   required_providers {
@@ -48,7 +52,7 @@ resource "random_id" "suffix" {
 }
 
 resource "aws_s3_bucket" "evidence_vault" {
-  bucket        = "secod-nvr-evidence-${random_id.suffix.hex}"
+  bucket        = "${local.prefix}-evidence-${random_id.suffix.hex}"
   force_destroy = true
 }
 
@@ -95,13 +99,13 @@ resource "aws_s3_bucket_lifecycle_configuration" "evidence_lifecycle" {
 }
 
 resource "aws_sqs_queue" "incident_dlq" {
-  name                        = "secod-nvr-incidents-dlq.fifo"
+  name                        = "${local.prefix}-incidents-dlq.fifo"
   fifo_queue                  = true
   content_based_deduplication = true
 }
 
 resource "aws_sqs_queue" "incident_queue" {
-  name                        = "secod-nvr-incidents.fifo"
+  name                        = "${local.prefix}-incidents.fifo"
   fifo_queue                  = true
   content_based_deduplication = true
   visibility_timeout_seconds  = 60
@@ -113,7 +117,7 @@ resource "aws_sqs_queue" "incident_queue" {
 }
 
 resource "aws_dynamodb_table" "tenant_subscriptions" {
-  name         = "secod-nvr-tenant-subscriptions"
+  name         = "${local.prefix}-tenant-subscriptions"
   billing_mode = "PAY_PER_REQUEST"
   hash_key     = "site_id"
 
@@ -124,7 +128,7 @@ resource "aws_dynamodb_table" "tenant_subscriptions" {
 }
 
 resource "aws_dynamodb_table" "incidents_log" {
-  name         = "secod-nvr-incidents-log"
+  name         = "${local.prefix}-incidents-log"
   billing_mode = "PAY_PER_REQUEST"
   hash_key     = "incident_id"
 
@@ -135,7 +139,7 @@ resource "aws_dynamodb_table" "incidents_log" {
 }
 
 resource "aws_dynamodb_table" "site_heartbeats" {
-  name             = "secod-nvr-site-heartbeats"
+  name             = "${local.prefix}-site-heartbeats"
   billing_mode     = "PAY_PER_REQUEST"
   hash_key         = "site_id"
   stream_enabled   = true
