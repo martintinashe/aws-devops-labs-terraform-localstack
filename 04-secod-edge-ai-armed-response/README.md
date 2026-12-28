@@ -74,6 +74,7 @@ Across Harare and major urban centers, thousands of homes and SMEs rely on stand
 
 
 ### Cloud Zero-Trust & Governance (`terraform/`)
+- **Multi-Tenant Prefix & IAM `PrincipalTag` Isolation (`main.tf`, `nvr_watchdog.py`):** Scales across thousands of customer sites using a single S3 bucket partitioned by `{site_id}/{YYYY-MM-DD}/` prefixes. Each Raspberry Pi edge appliance assumes `secod-edge-node-tenant-role` with an STS session tag (`site_id`), enforcing at the IAM policy layer (`${aws:PrincipalTag/site_id}`) that an edge node can only write to its own prefix and heartbeat partition key while remaining blocked from reading or listing any other tenant's data.
 - **Ephemeral S3 Evidence Vault (`main.tf`):** All objects use SSE-S3 encryption, strict public-access blocks, and short-lived (`15m`) regional `s3.af-south-1` presigned URLs. Unconfirmed alerts purge automatically after **24 hours**, while dispatched incidents are tagged `retention=7d` for **7-day** police/insurance preservation.
 - **HMAC-SHA256 Signed Webhooks (`action_handler.py`):** Every email button (`DISMISS`, `DISPATCH`, `CONFIRM_DISPATCH`, `CANCEL_DISPATCH`) carries an `HMAC-SHA256` signature verified with constant-time `hmac.compare_digest` to prevent URL tampering or replay attacks.
 - **Incentive-Compatible Stand-Down Billing:** Encourages homeowners to recall false alarms early (`0–5 min: $0 grace` | `5–15 min: $15 en-route` | `15+ min: $25 late recall` vs. `$35` uncancelled false arrival), tracked atomically in DynamoDB.
