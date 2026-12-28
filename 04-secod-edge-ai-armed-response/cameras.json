@@ -1,0 +1,13 @@
+{
+  "site_id": "harare-avondale-01",
+  "cameras": {
+    "cam_01_gate": {
+      "rtsp": "http://127.0.0",
+      "neighbor": "cam_02_driveway"
+    },
+    "cam_02_driveway": {
+      "rtsp": "http://127.0.0",
+      "neighbor": "cam_01_gate"
+    }
+  }
+}

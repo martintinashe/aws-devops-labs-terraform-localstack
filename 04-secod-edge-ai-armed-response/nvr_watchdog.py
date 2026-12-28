@@ -32,8 +32,11 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 cfg_path = os.path.join(BASE_DIR, "cameras.json")
 if not os.path.exists(cfg_path):
     cfg_path = "/home/kali/CCTV-Lab/cameras.json"
-with open(cfg_path) as f:
-    cfg = json.load(f)
+if os.path.exists(cfg_path):
+    with open(cfg_path) as f:
+        cfg = json.load(f)
+else:
+    cfg = {"site_id": "harare-avondale-01", "cameras": {"cam_01_gate": {"rtsp": "http://127.0.0", "neighbor": "cam_02_driveway"}, "cam_02_driveway": {"rtsp": "http://127.0.0", "neighbor": "cam_01_gate"}}}
 site_id = os.environ.get("SITE_ID", cfg["site_id"])
 cameras = cfg["cameras"]
 if os.environ.get("NVR_RTSP_CAM1") and "cam_01_gate" in cameras:
