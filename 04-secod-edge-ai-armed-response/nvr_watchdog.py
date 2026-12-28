@@ -11,7 +11,37 @@ DB_PATH = "/home/kali/CCTV-Lab/buffer.db"
 os.makedirs(UPLOADED_DIR, exist_ok=True)
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 
-_sess = get_tenant_session(SITE_ID)
+def get_tenant_session(sid):
+    role_arn = os.environ.get("SECOD_TENANT_ROLE_ARN")
+    if not role_arn:
+        return boto3.Session()
+    sts = boto3.client("sts")
+    creds = sts.assume_role(
+        RoleArn=role_arn,
+        RoleSessionName=f"edge-{sid}"[:64],
+        Tags=[{"Key": "site_id", "Value": sid}],
+        DurationSeconds=3600
+    )["Credentials"]
+    return boto3.Session(
+        aws_access_key_id=creds["AccessKeyId"],
+        aws_secret_access_key=creds["SecretAccessKey"],
+        aws_session_token=creds["SessionToken"]
+    )
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+cfg_path = os.path.join(BASE_DIR, "cameras.json")
+if not os.path.exists(cfg_path):
+    cfg_path = "/home/kali/CCTV-Lab/cameras.json"
+with open(cfg_path) as f:
+    cfg = json.load(f)
+site_id = os.environ.get("SITE_ID", cfg["site_id"])
+cameras = cfg["cameras"]
+if os.environ.get("NVR_RTSP_CAM1") and "cam_01_gate" in cameras:
+    cameras["cam_01_gate"]["rtsp"] = os.environ["NVR_RTSP_CAM1"]
+if os.environ.get("NVR_RTSP_CAM2") and "cam_02_driveway" in cameras:
+    cameras["cam_02_driveway"]["rtsp"] = os.environ["NVR_RTSP_CAM2"]
+
+_sess = get_tenant_session(site_id)
 s3, sqs, ddb = _sess.client("s3"), _sess.client("sqs"), _sess.client("dynamodb")
 detector = EdgeDetector()
 conn = sqlite3.connect(DB_PATH)
@@ -19,9 +49,6 @@ conn.execute("CREATE TABLE IF NOT EXISTS q (id INTEGER PRIMARY KEY, did TEXT, bo
 conn.commit()
 
 fail_counts, alerted, last_hb = {}, set(), 0
-with open("cameras.json") as f:
-    cfg = json.load(f)
-site_id, cameras = cfg["site_id"], cfg["cameras"]
 logging.info(f"SecOD Watchdog LIVE | site={site_id} | bucket={S3_BUCKET}")
 
 while True:
