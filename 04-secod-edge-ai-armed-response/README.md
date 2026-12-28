@@ -77,6 +77,7 @@ Across Harare and major urban centers, thousands of homes and SMEs rely on stand
 - **Multi-Tenant Prefix & IAM `PrincipalTag` Isolation (`main.tf`, `nvr_watchdog.py`):** Scales across thousands of customer sites using a single S3 bucket partitioned by `{site_id}/{YYYY-MM-DD}/` prefixes. Each Raspberry Pi edge appliance assumes `secod-edge-node-tenant-role` with an STS session tag (`site_id`), enforcing at the IAM policy layer (`${aws:PrincipalTag/site_id}`) that an edge node can only write to its own prefix and heartbeat partition key while remaining blocked from reading or listing any other tenant's data.
 - **Ephemeral S3 Evidence Vault (`main.tf`):** All objects use SSE-S3 encryption, strict public-access blocks, and short-lived (`15m`) regional `s3.af-south-1` presigned URLs. Unconfirmed alerts purge automatically after **24 hours**, while dispatched incidents are tagged `retention=7d` for **7-day** police/insurance preservation.
 - **HMAC-SHA256 Signed Webhooks (`action_handler.py`):** Every email button (`DISMISS`, `DISPATCH`, `CONFIRM_DISPATCH`, `CANCEL_DISPATCH`) carries an `HMAC-SHA256` signature verified with constant-time `hmac.compare_digest` to prevent URL tampering or replay attacks.
+- **Zero-Touch Field Onboarding (`/onboard`):** PIN-protected serverless web portal (`onboarding_portal.py`) that registers new clients, subscription tiers, and closed NVR RTSP targets in DynamoDB, triggers Amazon SES email verification, and generates a 24-hour `HMAC-SHA256` signed `curl | sudo bash` bootstrap script to provision Raspberry Pi edge nodes on site in under 60 seconds.
 - **Incentive-Compatible Stand-Down Billing:** Encourages homeowners to recall false alarms early (`0–5 min: $0 grace` | `5–15 min: $15 en-route` | `15+ min: $25 late recall` vs. `$35` uncancelled false arrival), tracked atomically in DynamoDB.
 
 ---
@@ -96,7 +97,6 @@ Across Harare and major urban centers, thousands of homes and SMEs rely on stand
 | `lambda/deadman_switch.py` | Scheduled heartbeat monitor detecting total NVR offline events |
 | `terraform/main.tf` | S3 bucket + dual lifecycle rules, SQS FIFO + DLQ, DynamoDB tables, and IAM roles |
 | `lambda/onboarding_portal.py` | PIN-protected web portal (`/onboard`) registering clients/NVRs in DynamoDB and generating 24h HMAC-signed 1-line Raspberry Pi bootstrap scripts |
-
 | `terraform/onboarding.tf` | Provisions `secod-nvr-onboarding-portal` Lambda, API Gateway `GET/POST /onboard` routes, and SES identity verification permissions |
 | `terraform/lambdas.tf` | Lambda functions, HTTP API Gateway v2 routes, and EventBridge Scheduler permissions |
 
