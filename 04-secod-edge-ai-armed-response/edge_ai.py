@@ -18,7 +18,7 @@ class EdgeDetector:
         if ONNX_AVAILABLE and os.path.exists(MODEL_PATH):
             self.session = ort.InferenceSession(MODEL_PATH, providers=["CPUExecutionProvider"])
 
-    def scan_image(self, img_path, conf_thresh=0.45):
+    def scan_image(self, img_path, conf_thresh=0.35):
         if not self.session or not os.path.exists(img_path):
             return []
 
