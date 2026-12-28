@@ -114,12 +114,15 @@ terraform init
 terraform apply   -var="sender_email=<VERIFIED_SES_SENDER>"   -var="securico_dispatch_email=<CONTROL_ROOM_EMAIL>"
 ```
 
-### 2. Run the Edge Watchdog
-```bash
-cd 04-secod-edge-ai-armed-response
-chmod +x run_secod.sh
-./run_secod.sh
-```
+### 2. Zero-Touch Client & Raspberry Pi Edge Appliance Onboarding (`/onboard`)
+1. **Portal Registration (`GET/POST /onboard`):** Open **`onboarding_portal_url`** in a browser, enter the client's `site_id`, street address, email, `+263` mobile number, subscription tier (`Tier 1–3`), Raspberry Pi `appliance_id`, closed NVR local IP/RTSP credentials, and Technician Onboarding PIN.
+2. **DynamoDB Tenant & Hardware Pairing:** Verify the new active item in `secod-nvr-tenant-subscriptions` containing both billing metadata and paired NVR channel targets (`appliance_id`, `nvr_ip`, `channels`).
+3. **Automated SES Client Verification:** Confirm the client's email receives the AWS SES verification link triggered automatically by `ses:VerifyEmailIdentity` upon form submission.
+4. **24-Hour Signed Raspberry Pi Bootstrap:** Copy the generated `HMAC-SHA256` signed bootstrap command from the portal confirmation screen and execute it on the Raspberry Pi Edge Appliance to write `/opt/secod/.env` (with `SECOD_TENANT_ROLE_ARN` and RTSP sub-streams) and enable `secod.service`:
+   ```bash
+   curl -sSL "https://<api-id>.execute-api.af-south-1.amazonaws.com/onboard?bootstrap_site=<SITE_ID>&exp=<EXP>&token=<TOKEN>" | sudo bash
+   cd 04-secod-edge-ai-armed-response && chmod +x install_pi.sh && sudo ./install_pi.sh
+   ```
 
 ### 3. Live Verification Checklist
 1. **Heartbeat Sync:** Confirm `[ONLINE]` camera logs and `Heartbeat synced to DynamoDB TTL (180s)`.
