@@ -30,7 +30,7 @@ class H(BaseHTTPRequestHandler):
                 jpg = make_frame()
                 self.wfile.write(b"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: " + str(len(jpg)).encode() + b"\r\n\r\n" + jpg + b"\r\n")
                 self.wfile.flush()
-                time.sleep(0.2)
+                time.sleep(0.04)
         except Exception:
             pass
     def log_message(self, *a):
