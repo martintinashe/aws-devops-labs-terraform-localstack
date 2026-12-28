@@ -128,7 +128,7 @@ resource "aws_lambda_function" "action_handler" {
       SENDER_EMAIL            = var.sender_email
       SECURICO_DISPATCH_EMAIL = var.securico_dispatch_email
       ACTION_SECRET           = random_id.suffix.hex
-      ACTION_API_URL          = aws_apigatewayv2_stage.default.invoke_url
+      ACTION_API_URL          = "${aws_apigatewayv2_stage.default_stage.invoke_url}/action"
       PRESIGNED_URL_TTL       = "900"
     }
   }
@@ -154,7 +154,7 @@ resource "aws_lambda_function" "alert_dispatcher" {
       ACTION_HANDLER_ARN      = aws_lambda_function.action_handler.arn
       SCHEDULER_ROLE_ARN      = aws_iam_role.scheduler_role.arn
       ACTION_SECRET           = random_id.suffix.hex
-      ACTION_API_URL          = aws_apigatewayv2_stage.default.invoke_url
+      ACTION_API_URL          = "${aws_apigatewayv2_stage.default_stage.invoke_url}/action"
       PRESIGNED_URL_TTL       = "900"
     }
   }

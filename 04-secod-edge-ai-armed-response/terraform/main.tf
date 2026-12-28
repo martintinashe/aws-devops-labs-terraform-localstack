@@ -151,3 +151,52 @@ resource "aws_dynamodb_table" "site_heartbeats" {
     enabled        = true
   }
 }
+
+# Multi-Tenant Edge Appliance IAM Role (Strict Prefix Isolation via PrincipalTag)
+data "aws_caller_identity" "current" {}
+
+resource "aws_iam_role" "edge_tenant_role" {
+  name = "secod-edge-node-tenant-role"
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { AWS = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:root" }
+      Action    = ["sts:AssumeRole", "sts:TagSession"]
+      Condition = { StringLike = { "aws:RequestTag/site_id" = "*" } }
+    }]
+  })
+}
+
+resource "aws_iam_role_policy" "edge_tenant_policy" {
+  name = "secod-edge-prefix-isolation"
+  role = aws_iam_role.edge_tenant_role.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid      = "WriteOnlyToOwnSitePrefix"
+        Effect   = "Allow"
+        Action   = ["s3:PutObject"]
+        Resource = "${aws_s3_bucket.evidence_vault.arn}/$${aws:PrincipalTag/site_id}/*"
+      },
+      {
+        Sid      = "PublishIncidentToFifoQueue"
+        Effect   = "Allow"
+        Action   = ["sqs:SendMessage"]
+        Resource = aws_sqs_queue.incident_queue.arn
+      },
+      {
+        Sid      = "UpdateOwnSiteHeartbeatOnly"
+        Effect   = "Allow"
+        Action   = ["dynamodb:PutItem", "dynamodb:UpdateItem"]
+        Resource = aws_dynamodb_table.site_heartbeats.arn
+        Condition = {
+          "ForAllValues:StringEquals" = {
+            "dynamodb:LeadingKeys" = ["$${aws:PrincipalTag/site_id}"]
+          }
+        }
+      }
+    ]
+  })
+}
