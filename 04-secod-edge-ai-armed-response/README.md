@@ -86,19 +86,22 @@ Across Harare and major urban centers, thousands of homes and SMEs rely on stand
 
 | Path | Responsibility |
 | :--- | :--- |
-| `nvr_watchdog.py` | Main edge daemon orchestrating camera polling, debounce, AI triage, and S3/SQS sync |
-| `stage1_capture.py` | HTTP/RTSP frame grabber with 4s timeout and rolling last-good snapshot cache |
+| `nvr_watchdog.py` | Main edge daemon orchestrating RTSP polling, 30s debounce, local AI triage, ZESA power checks, STS `PrincipalTag` sessions, and date-partitioned S3/SQS sync |
+| `stage1_capture.py` | HTTP/RTSP frame grabber with 4s socket timeout and rolling last-good snapshot cache |
 | `stage2_debounce.py` | Multi-poll failure tracker, severity classifier (`CAM CUT` vs `MULTI CAM`), and deduplicator |
-| `edge_ai.py` | Local YOLOv8n ONNX object detector (`person`, `car`, `truck`, `motorcycle`) |
+| `edge_ai.py` | Local `YOLOv8n ONNX` object detector (`person`, `car`, `truck`, `motorcycle`) and GPIO/env ZESA mains-sense check (`check_zesa_mains`) |
 | `motion_check.py` | Neighbor camera pixel-diff corroboration and 6-second MP4 clip recorder |
-| `run_secod.sh` | Single-command launcher resolving SQS FIFO queue URL and environment variables |
-| `lambda/alert_dispatcher.py` | SQS consumer invoking Amazon Bedrock Nova Lite VLM and sending Stage 1 SES HTML cards |
-| `lambda/action_handler.py` | API Gateway webhook handler managing dispatch state machine, S3 7d tagging, and billing |
-| `lambda/deadman_switch.py` | Scheduled heartbeat monitor detecting total NVR offline events |
-| `terraform/main.tf` | S3 bucket + dual lifecycle rules, SQS FIFO + DLQ, DynamoDB tables, and IAM roles |
-| `lambda/onboarding_portal.py` | PIN-protected web portal (`/onboard`) registering clients/NVRs in DynamoDB and generating 24h HMAC-signed 1-line Raspberry Pi bootstrap scripts |
-| `terraform/onboarding.tf` | Provisions `secod-nvr-onboarding-portal` Lambda, API Gateway `GET/POST /onboard` routes, and SES identity verification permissions |
-| `terraform/lambdas.tf` | Lambda functions, HTTP API Gateway v2 routes, and EventBridge Scheduler permissions |
+| `run_secod.sh` | Edge launcher resolving SQS FIFO queue URL and environment variables |
+| `install_pi.sh` | Plug-and-play Raspberry Pi installer provisioning `/opt/secod`, OpenCV/boto3 dependencies, and `systemd` service |
+| `secod.service` | `systemd` unit file ensuring automatic startup and restart resilience on Raspberry Pi OS |
+| `ROADMAP.md` | Phase 1 (Live MVP) vs. Phase 2 (Suburb blackout correlation mesh, WhatsApp Cloud API, multi-tenant control room map) |
+| `lambda/alert_dispatcher.py` | SQS consumer invoking Amazon Bedrock (`Nova Lite`) VLM for plain-English threat triage and sending Stage 1 SES HTML action cards |
+| `lambda/action_handler.py` | API Gateway webhook handler managing `HMAC-SHA256` state transitions, S3 `retention=7d` object tagging, HTML receipt cards, and 3-tier stand-down billing |
+| `lambda/onboarding_portal.py` | PIN-protected web portal (`/onboard`) registering clients/NVRs in DynamoDB, triggering SES verification, and generating 24h signed `curl | sudo bash` Pi bootstrap scripts |
+| `lambda/deadman_switch.py` | Scheduled heartbeat monitor detecting total NVR/appliance offline events |
+| `terraform/main.tf` | S3 bucket + tag-filtered `24h`/`7d` lifecycle rules, SQS FIFO + DLQ, DynamoDB tables, and `PrincipalTag`-isolated edge IAM role |
+| `terraform/lambdas.tf` | Core Lambda functions, HTTP API Gateway v2 routes, and EventBridge Scheduler permissions |
+| `terraform/onboarding.tf` | Provisions `secod-nvr-onboarding-portal` Lambda, `GET/POST /onboard` routes, and SES identity verification IAM policy |
 
 ---
 
