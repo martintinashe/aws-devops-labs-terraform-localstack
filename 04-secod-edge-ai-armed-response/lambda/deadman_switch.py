@@ -7,7 +7,7 @@ ddb = boto3.client("dynamodb", region_name=REGION)
 ses = boto3.client("ses", region_name=REGION)
 
 SUBS_TABLE = os.environ["SUBSCRIPTIONS_TABLE"]
-HB_TABLE = os.environ["HEARTBEATS_TABLE"]
+HB_TABLE = os.environ.get("HEARTBEATS_TABLE") or os.environ.get("HEARTBEAT_TABLE", "secod-nvr-site-heartbeats")
 SENDER = os.environ["SENDER_EMAIL"]
 SECURICO_EMAIL = os.environ["SECURICO_DISPATCH_EMAIL"]
 
