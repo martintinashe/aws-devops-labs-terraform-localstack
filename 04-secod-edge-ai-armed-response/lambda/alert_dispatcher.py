@@ -23,7 +23,7 @@ def is_armed(s=18, e=6):
 
 def triage(keys, sev, ai_meta):
     person = ai_meta.get("person_or_vehicle", False)
-    dets = ", ".join(ai_meta.get("detections", [])) or ("person/vehicle" if person else "no person or vehicle")
+    dets = ", ".join([f"{d['label']}:{d['confidence']}" if isinstance(d,dict) else str(d) for d in ai_meta.get("detections",[])]) or ("person/vehicle" if person else "no person or vehicle")
     try:
         prompt = (
             f"You are SecOD, a friendly home and business security assistant in Harare, Zimbabwe. "
