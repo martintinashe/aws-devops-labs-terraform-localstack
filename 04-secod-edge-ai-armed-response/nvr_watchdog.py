@@ -11,7 +11,8 @@ DB_PATH = "/home/kali/CCTV-Lab/buffer.db"
 os.makedirs(UPLOADED_DIR, exist_ok=True)
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 
-s3, sqs, ddb = _sess.client("s3"), boto3.client("sqs"), boto3.client("dynamodb")
+_sess = get_tenant_session(SITE_ID)
+s3, sqs, ddb = _sess.client("s3"), _sess.client("sqs"), _sess.client("dynamodb")
 detector = EdgeDetector()
 conn = sqlite3.connect(DB_PATH)
 conn.execute("CREATE TABLE IF NOT EXISTS q (id INTEGER PRIMARY KEY, did TEXT, body TEXT, files TEXT, st TEXT DEFAULT 'PENDING', up REAL)")
