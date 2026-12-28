@@ -54,3 +54,16 @@ resource "aws_lambda_permission" "allow_apigw_onboard" {
 output "onboarding_portal_url" {
   value = "${aws_apigatewayv2_stage.default_stage.invoke_url}/onboard"
 }
+
+resource "aws_iam_role_policy" "onboard_ses_verify" {
+  name = "secod-onboard-ses-verify"
+  role = aws_iam_role.lambda_exec_role.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = ["ses:VerifyEmailIdentity"]
+      Resource = "*"
+    }]
+  })
+}

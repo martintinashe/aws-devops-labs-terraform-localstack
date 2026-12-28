@@ -95,6 +95,9 @@ Across Harare and major urban centers, thousands of homes and SMEs rely on stand
 | `lambda/action_handler.py` | API Gateway webhook handler managing dispatch state machine, S3 7d tagging, and billing |
 | `lambda/deadman_switch.py` | Scheduled heartbeat monitor detecting total NVR offline events |
 | `terraform/main.tf` | S3 bucket + dual lifecycle rules, SQS FIFO + DLQ, DynamoDB tables, and IAM roles |
+| `lambda/onboarding_portal.py` | PIN-protected web portal (`/onboard`) registering clients/NVRs in DynamoDB and generating 24h HMAC-signed 1-line Raspberry Pi bootstrap scripts |
+
+| `terraform/onboarding.tf` | Provisions `secod-nvr-onboarding-portal` Lambda, API Gateway `GET/POST /onboard` routes, and SES identity verification permissions |
 | `terraform/lambdas.tf` | Lambda functions, HTTP API Gateway v2 routes, and EventBridge Scheduler permissions |
 
 ---
