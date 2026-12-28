@@ -14,6 +14,14 @@ def make_frame():
 
 class H(BaseHTTPRequestHandler):
     def do_GET(self):
+        if self.path.startswith("/shot.jpg"):
+            jpg = make_frame()
+            self.send_response(200)
+            self.send_header("Content-Type", "image/jpeg")
+            self.send_header("Content-Length", str(len(jpg)))
+            self.end_headers()
+            self.wfile.write(jpg)
+            return
         self.send_response(200)
         self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=frame")
         self.end_headers()

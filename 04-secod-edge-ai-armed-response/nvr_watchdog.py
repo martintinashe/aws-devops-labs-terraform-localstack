@@ -54,7 +54,7 @@ while True:
         nbrs = cameras[down[0]].get("neighbors", []) if len(down) == 1 else surv[:2]
         for n in [x for x in nbrs if x in surv]:
             mp4 = os.path.join(STAGING_DIR, f"corroborate_{n}_{ts}.mp4")
-            if capture_neighbor_clip(cameras[n]["rtsp"], mp4):
+            if capture_neighbor_clip(cameras[n]["rtsp"].replace("/shot.jpg", "/video"), mp4):
                 mp4s.append(mp4)
                 files.append({"role": "neighbor_clip", "cam_id": n, "path": mp4})
         ai = detector.evaluate_incident(imgs, mp4s)
