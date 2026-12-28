@@ -2,7 +2,7 @@
 import os, re, io, socket, urllib.parse, urllib.request
 from http.server import HTTPServer, BaseHTTPRequestHandler
 
-ONBOARD_API = os.environ.get("ONBOARD_API_URL", "")
+ONBOARD_API = os.environ.get("ONBOARD_API_URL", "https://xzb2ppvtml.execute-api.af-south-1.amazonaws.com//onboard")
 ENV_PATH = "/opt/secod/.env"
 
 def get_lan_ip():

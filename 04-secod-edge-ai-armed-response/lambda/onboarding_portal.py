@@ -75,7 +75,7 @@ def lambda_handler(event, context):
         if not item:
             return {"statusCode": 404, "body": "echo 'Site not found' && exit 1"}
         nvr_ip = item.get("nvr_ip", {}).get("S", "192.168.1.100")
-        nvr_auth = item.get("nvr_auth", {}).get("S", "admin:admin")
+        nvr_auth = qs.get("auth", "admin:admin")
         app_id = item.get("appliance_id", {}).get("S", f"rpi-{sid}")
         script = f"""#!/usr/bin/env bash
 set -e
@@ -129,7 +129,6 @@ echo "SecOD Edge Node {app_id} provisioned for site {sid}!"
             "status": {"S": "ACTIVE"},
             "appliance_id": {"S": app_id},
             "nvr_ip": {"S": nvr_ip},
-            "nvr_auth": {"S": nvr_auth},
             "channels": {"S": channels},
             "armed_hours": {"S": "00:00-23:59"},
             "monthly_callouts": {"N": "0"},
@@ -145,9 +144,10 @@ echo "SecOD Edge Node {app_id} provisioned for site {sid}!"
         ses_note = f"SES status: {e}"
 
     exp = int(time.time()) + 86400
+    auth_q = urllib.parse.quote(nvr_auth)
     tok = sign_boot(sid, exp)
     domain = event.get("headers", {}).get("host", "")
-    boot_cmd = f"curl -sSL 'https://{domain}/onboard?bootstrap_site={sid}&exp={exp}&token={tok}' | sudo bash"
+    boot_cmd = f"curl -sSL 'https://{domain}/onboard?bootstrap_site={sid}&exp={exp}&auth={auth_q}&token={tok}' | sudo bash"
 
     ok_html = f"""<span style="display:inline-block;background:#16A34A;color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;">CLIENT &amp; EDGE NODE REGISTERED</span>
     <h2 style="margin:12px 0 8px;color:#0F172A;">{sid} &rarr; {app_id}</h2>
