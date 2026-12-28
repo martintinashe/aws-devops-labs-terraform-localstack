@@ -14,6 +14,8 @@ def capture_neighbor_clip(stream_url, dest_mp4, duration=6):
     cmd = ["ffmpeg", "-y"]
     if stream_url.startswith("rtsp://"):
         cmd += ["-rtsp_transport", "tcp"]
+    elif stream_url.startswith("http://"):
+        cmd += ["-f", "mjpeg"]
     cmd += [
         "-i", stream_url, "-t", str(duration),
         "-c:v", "libx264", "-preset", "ultrafast",
