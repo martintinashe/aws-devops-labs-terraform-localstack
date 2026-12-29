@@ -24,7 +24,12 @@ def presign(key):
 def triage(imgs, sev, ai_meta):
     raw_dets = [f"{d['label']}:{d['confidence']}" if isinstance(d, dict) else str(d) for d in ai_meta.get("detections", [])]
     dets = ", ".join(raw_dets) or ("person/vehicle" if ai_meta.get("person_or_vehicle") else "no person or vehicle")
-    prompt = f"Security triage for Harare property. Event: {sev}. Edge AI detected: {dets}. Write 2 concise plain-English sentences summarizing the visual risk for the homeowner."
+    prompt = (
+        f"Security triage for Harare property. Event: {sev}. Edge AI detected: {dets}. "
+        "Return ONLY valid JSON with keys: risk_level (HIGH, MEDIUM, or LOW), "
+        "suspect_vehicle (clothing colors, headwear, carried items, or vehicle color/type, or 'None visible'), "
+        "and summary (2 concise plain-English sentences on visual risk for armed response)."
+    )
     try:
         content = [{"text": prompt}]
         for key in imgs[:2]:
@@ -33,9 +38,15 @@ def triage(imgs, sev, ai_meta):
         res = bedrock.converse(
             modelId="amazon.nova-lite-v1:0",
             messages=[{"role": "user", "content": content}],
-            inferenceConfig={"maxTokens": 140, "temperature": 0.2}
+            inferenceConfig={"maxTokens": 180, "temperature": 0.1}
         )
-        return res["output"]["message"]["content"][0]["text"].strip()
+        txt = res["output"]["message"]["content"][0]["text"].strip()
+        txt = txt.removeprefix("```json").removeprefix("```").removesuffix("```").strip()
+        parsed = json.loads(txt)
+        risk = parsed.get("risk_level", "HIGH")
+        desc = parsed.get("suspect_vehicle", "None visible")
+        summ = parsed.get("summary", txt)
+        return f"[{risk} RISK] {summ} (Descriptors: {desc})"
     except Exception:
         return f"Camera alert ({sev}). Edge AI analysis detected: {dets}. Review the attached snapshot and confirm whether to dispatch armed response."
 
