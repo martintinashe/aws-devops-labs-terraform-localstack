@@ -6,7 +6,7 @@ REGION = os.environ.get("AWS_REGION", "af-south-1")
 s3 = boto3.client("s3", region_name=REGION, endpoint_url=f"https://s3.{REGION}." + "amazonaws.com", config=Config(signature_version="s3v4"))
 ddb = boto3.client("dynamodb", region_name=REGION)
 ses = boto3.client("ses", region_name=REGION)
-bedrock = boto3.client("bedrock-runtime", region_name="us-east-1")
+bedrock = boto3.client("bedrock-runtime", region_name="us-east-1",config=Config(retries={"max_attempts":1}))
 
 BUCKET = os.environ["EVIDENCE_BUCKET"]
 SUBS_TABLE = os.environ["SUBSCRIPTIONS_TABLE"]
@@ -36,23 +36,18 @@ def triage(imgs, sev, ai_meta):
             obj = s3.get_object(Bucket=BUCKET, Key=key)["Body"].read()
             content.append({"image": {"format": "jpeg", "source": {"bytes": obj}}})
         res = bedrock.converse(
-            modelId="us.us.amazon.nova-lite-v1:0",
+            modelId="us.amazon.nova-lite-v1:0",
             messages=[{"role": "user", "content": content}],
             inferenceConfig={"maxTokens": 180, "temperature": 0.1}
         )
         txt = res["output"]["message"]["content"][0]["text"].strip()
-        clean = txt.removeprefix("```json").removeprefix("```").removesuffix("```").strip()
-        try:
-            parsed = json.loads(clean)
-            risk = parsed.get("risk_level", "HIGH")
-            desc = parsed.get("suspect_vehicle", "None visible")
-            summ = parsed.get("summary", clean)
-            return f"[{risk} RISK] {summ} (Descriptors: {desc})"
-        except Exception as e:
-        print("Bedrock err:", repr(e))
-            return clean
-    except Exception as e:
-        print("Bedrock triage error:", repr(e))
+        txt = txt.removeprefix("```json").removeprefix("```").removesuffix("```").strip()
+        parsed = json.loads(txt)
+        risk = parsed.get("risk_level", "HIGH")
+        desc = parsed.get("suspect_vehicle", "None visible")
+        summ = parsed.get("summary", txt)
+        return f"[{risk} RISK] {summ} (Descriptors: {desc})"
+    except Exception:
         return f"Camera alert ({sev}). Edge AI analysis detected: {dets}. Review the attached snapshot and confirm whether to dispatch armed response."
 
 def lambda_handler(event, context):
