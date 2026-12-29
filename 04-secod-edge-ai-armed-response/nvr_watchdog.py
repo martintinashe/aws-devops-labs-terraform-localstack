@@ -83,7 +83,7 @@ while True:
         try:
             if latest_ok:
                 s3.upload_file(latest_ok, S3_BUCKET, f"{site_id}/latest_heartbeat.jpg")
-            ddb.update_item(TableName="secod-nvr-site-heartbeats", Key={"site_id": {"S": site_id}}, UpdateExpression="SET ttl_epoch=:t, latest_s3_key=:k", ExpressionAttributeValues={":t": {"N": str(int(time.time()) + 180)}, ":k": {"S": f"{site_id}/latest_heartbeat.jpg"}})
+            ddb.update_item(TableName="secod-nvr-site-heartbeats", Key={"site_id": {"S": site_id}}, UpdateExpression="SET ttl_epoch=:t, latest_s3_key=:k, deadman_stage=:z, next_alert_epoch=:z", ExpressionAttributeValues={":t": {"N": str(int(time.time()) + 180)}, ":k": {"S": f"{site_id}/latest_heartbeat.jpg"}, ":z": {"N": "0"}})
             logging.info("Heartbeat synced to DynamoDB TTL (180s)")
             last_hb = time.time()
         except Exception as e:
