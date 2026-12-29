@@ -18,9 +18,12 @@ conn.execute("CREATE TABLE IF NOT EXISTS q (id INTEGER PRIMARY KEY, did TEXT, bo
 conn.commit()
 
 fail_counts, alerted, last_hb = {}, set(), 0
-with open("cameras.json") as f:
-    cfg = json.load(f)
-site_id, cameras = cfg["site_id"], cfg["cameras"]
+site_id = os.environ["SITE_ID"]
+cam1 = os.environ["NVR_RTSP_CAM1"]
+cam2 = os.environ.get("NVR_RTSP_CAM2", "")
+cameras = {"cam_01_gate": {"rtsp": cam1, "neighbors": ["cam_02_driveway"] if cam2 else []}}
+if cam2:
+    cameras["cam_02_driveway"] = {"rtsp": cam2, "neighbors": ["cam_01_gate"]}
 logging.info(f"SecOD Watchdog LIVE | site={site_id} | bucket={S3_BUCKET}")
 
 while True:
