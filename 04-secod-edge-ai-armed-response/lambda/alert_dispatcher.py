@@ -36,7 +36,7 @@ def triage(imgs, sev, ai_meta):
             obj = s3.get_object(Bucket=BUCKET, Key=key)["Body"].read()
             content.append({"image": {"format": "jpeg", "source": {"bytes": obj}}})
         res = bedrock.converse(
-            modelId="us.amazon.nova-lite-v1:0",
+            modelId="us.us.amazon.nova-lite-v1:0",
             messages=[{"role": "user", "content": content}],
             inferenceConfig={"maxTokens": 180, "temperature": 0.1}
         )
@@ -48,7 +48,8 @@ def triage(imgs, sev, ai_meta):
             desc = parsed.get("suspect_vehicle", "None visible")
             summ = parsed.get("summary", clean)
             return f"[{risk} RISK] {summ} (Descriptors: {desc})"
-        except Exception:
+        except Exception as e:
+        print("Bedrock err:", repr(e))
             return clean
     except Exception as e:
         print("Bedrock triage error:", repr(e))
